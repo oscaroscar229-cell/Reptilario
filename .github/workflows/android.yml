@@ -24,7 +24,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -35,21 +34,28 @@ jobs:
           mkdir proyecto
           unzip -q Reptilario_Android_Studio_v1.0.2_GitHub_Actions.zip -d proyecto
 
-      -       - name: Corregir compatibilidad Java y Kotlin
+      - name: Corregir compatibilidad Java y Kotlin
         working-directory: proyecto/reptilario_work/Reptilario_v1_src
         run: |
           python3 - <<'PY'
           from pathlib import Path
+
           p = Path("app/build.gradle.kts")
           s = p.read_text()
-          s = s.replace("android {", """android {
+
+          s = s.replace(
+              "android {",
+              """android {
               compileOptions {
                   sourceCompatibility = JavaVersion.VERSION_17
                   targetCompatibility = JavaVersion.VERSION_17
               }
               kotlinOptions {
                   jvmTarget = "17"
-              }""", 1)
+              }""",
+              1
+          )
+
           p.write_text(s)
           PY
 
