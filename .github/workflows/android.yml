@@ -1,4 +1,6 @@
-name: Preparar Reptilario
+
+
+name: Compilar Reptilario APK
 
 on:
   workflow_dispatch:
@@ -6,29 +8,49 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
-  revisar:
+  build:
     runs-on: ubuntu-latest
 
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
 
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar Android SDK 35
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          yes | sdkmanager --licenses
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
       - name: Extraer proyecto
         run: |
           mkdir proyecto
           unzip -q Reptilario_Android_Studio_v1.0.2_GitHub_Actions.zip -d proyecto
 
-      - name: Revisar estructura
-        run: |
-          echo "ESTRUCTURA DEL PROYECTO"
-          find proyecto -maxdepth 4 -type f | sort
+      - name: Compilar APK
+        working-directory: proyecto/reptilario_work/Reptilario_v1_src
+        run: gradle --no-daemon :app:assembleDebug
 
-      - name: Revisar configuracion
-        run: |
-          find proyecto -type f \( \
-            -name "build.gradle.kts" -o \
-            -name "settings.gradle.kts" -o \
-            -name "gradle.properties" -o \
-            -name "build-apk.sh" \
-          \) -exec sh -c 'echo "----- $1"; cat "$1"' _ {} \;
+      - name: Publicar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Reptilario-APK
+          path: proyecto/reptilario_work/Reptilario_v1_src/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
