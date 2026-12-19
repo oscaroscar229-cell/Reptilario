@@ -1,0 +1,34 @@
+name: Preparar Reptilario
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Extraer proyecto
+        run: |
+          mkdir proyecto
+          unzip -q Reptilario_Android_Studio_v1.0.2_GitHub_Actions.zip -d proyecto
+
+      - name: Revisar estructura
+        run: |
+          echo "ESTRUCTURA DEL PROYECTO"
+          find proyecto -maxdepth 4 -type f | sort
+
+      - name: Revisar configuracion
+        run: |
+          find proyecto -type f \( \
+            -name "build.gradle.kts" -o \
+            -name "settings.gradle.kts" -o \
+            -name "gradle.properties" -o \
+            -name "build-apk.sh" \
+          \) -exec sh -c 'echo "----- $1"; cat "$1"' _ {} \;
